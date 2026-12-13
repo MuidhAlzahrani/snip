@@ -5,6 +5,11 @@ A fast, in-place screenshot tool for **Hyprland** and other wlroots-based Waylan
 Press your shortcut and the screen freezes on every monitor. Drag out an area, mark it up right
 there on the frozen screen, then copy it to the clipboard or save it. No separate editor window opens.
 
+<p align="center">
+  <img src="docs/screenshot.png" width="760"
+       alt="snip's overlay: a selected window annotated with a highlight, a box, an arrow, a text note and a blurred API key, with the toolbar and the shapes menu open below it">
+</p>
+
 ## Features
 
 - **Select**: drag an area, or right-click to take a whole monitor. Works across multiple monitors.
