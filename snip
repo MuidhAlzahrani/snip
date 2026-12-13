@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# snip launcher: bind this to a key (e.g. SUPER+SHIFT+S).
+#   snip           take a screenshot (signals the resident process, or starts it)
+#   snip --once    take a screenshot without leaving a resident process behind
+#   snip --quit    stop the resident process
+dir="$(dirname "$(readlink -f "$0")")"
+pidf="${XDG_RUNTIME_DIR:-/tmp}/snip.pid"
+
+running_pid() {
+    [[ -r $pidf ]] || return 1
+    local pid; pid=$(<"$pidf")
+    grep -qa "snip" "/proc/$pid/cmdline" 2>/dev/null && echo "$pid"
+}
+
+case "$1" in
+    --quit)
+        pid=$(running_pid) && kill -TERM "$pid"
+        exit 0 ;;
+    --once)
+        mode=() ;;
+    *)
+        # fast path: the resident process is already up
+        pid=$(running_pid) && kill -USR1 "$pid" 2>/dev/null && exit 0
+        mode=(--daemon --shot) ;;
+esac
+
+# gtk4-layer-shell has to be loaded before libwayland-client when used from Python
+export LD_PRELOAD="libgtk4-layer-shell.so.0${LD_PRELOAD:+ $LD_PRELOAD}"
+# import (rather than run) snip.py so Python can reuse its compiled bytecode
+exec setsid python3 -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); import snip; snip.main()' \
+    "$dir" "${mode[@]}"
